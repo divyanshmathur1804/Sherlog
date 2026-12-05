@@ -1,0 +1,11 @@
+services:
+  kafka:
+    image: apache/kafka
+    ports: 
+    - "9092:9092"
+  zipkin:
+    image: openzipkin/zipkin
+    ports:
+      - "9411:9411"
+  
+
