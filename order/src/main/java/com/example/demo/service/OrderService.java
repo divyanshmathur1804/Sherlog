@@ -3,16 +3,13 @@ package com.example.demo.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestClient;
 
 import com.example.demo.dto.CreateOrderRequest;
 import com.example.demo.dto.InventoryItemResponse;
 import com.example.demo.dto.OrderEvent;
 import com.example.demo.dto.OrderResponse;
-import com.example.demo.dto.ReserveStockRequest;
 import com.example.demo.exception.OrderNotFoundException;
 import com.example.demo.model.Order;
 import com.example.demo.repository.OrderRepository;
@@ -24,25 +21,22 @@ public class OrderService {
 
 	private final OrderRepository orderRepository;
 
-	private final RestClient restClient;
+	private final InventoryClient inventoryClient;
 
-	
 	private final ApplicationEventPublisher eventPublisher;
 
-	public OrderService(OrderRepository orderRepository, RestClient.Builder builder,
+	public OrderService(OrderRepository orderRepository, InventoryClient inventoryClient,
 			ApplicationEventPublisher eventPublisher) {
 		this.orderRepository = orderRepository;
+		this.inventoryClient = inventoryClient;
 		this.eventPublisher = eventPublisher;
-		this.restClient = builder
-		              .baseUrl("http://localhost:8082")
-					  .build();
 	}
 
 	@Transactional
 	public OrderResponse createOrder(CreateOrderRequest request) {
 
 		// Reserve stock in the inventory service; a failure here aborts the order.
-		InventoryItemResponse inventory = reserveStock(request.productId(), request.quantity());
+		InventoryItemResponse inventory = inventoryClient.reserveStock(request.productId(), request.quantity());
 		log.atInfo()
 				.addKeyValue("productId", inventory.productId())
 				.addKeyValue("remainingQuantity", inventory.availableQuantity())
@@ -70,15 +64,6 @@ public class OrderService {
 				.log("Order created");
 
 		return OrderResponse.from(saved);
-	}
-
-	private InventoryItemResponse reserveStock(String productId, Integer quantity) {
-		return restClient.post()
-				.uri("/api/inventory/{productId}/reserve", productId)
-				.contentType(MediaType.APPLICATION_JSON)
-				.body(new ReserveStockRequest(quantity))
-				.retrieve()
-				.body(InventoryItemResponse.class);
 	}
 
 	@Transactional(readOnly = true)
