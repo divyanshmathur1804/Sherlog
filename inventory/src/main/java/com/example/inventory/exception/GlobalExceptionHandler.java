@@ -6,6 +6,9 @@ import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.example.inventory.fault.FaultInjectedException;
+import com.example.inventory.fault.UnknownFaultException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -23,5 +26,15 @@ public class GlobalExceptionHandler {
 	public ProblemDetail handleConcurrentUpdate(ObjectOptimisticLockingFailureException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
 				"Stock was changed by another request, please retry");
+	}
+
+	@ExceptionHandler(FaultInjectedException.class)
+	public ProblemDetail handleInjectedFault(FaultInjectedException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+	}
+
+	@ExceptionHandler(UnknownFaultException.class)
+	public ProblemDetail handleUnknownFault(UnknownFaultException ex) {
+		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
 	}
 }
