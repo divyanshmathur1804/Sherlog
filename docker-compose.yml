@@ -7,5 +7,13 @@ services:
     image: openzipkin/zipkin
     ports:
       - "9411:9411"
-  
 
+  # Inventory's database when run with the "postgres" profile, so the slow-db fault is real.
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: sherlog
+      POSTGRES_PASSWORD: sherlog
+      POSTGRES_DB: inventory
+    ports:
+      - "5432:5432"
