@@ -34,8 +34,11 @@ class MemoryLeakFaultTests {
 	private MemoryLeakFault leak;
 
 	@AfterEach
-	void reset() {
+	void reset() throws InterruptedException {
 		faultState.set(FaultState.MEMORY_LEAK, false);
+		// The release happens on the fault's scheduler thread at its next tick, not here. Wait for it,
+		// otherwise memory leaked by this test is still held when the next test starts.
+		assertThat(waitUntil(() -> leak.heldMb() == 0)).as("leak released after reset").isTrue();
 	}
 
 	private static boolean waitUntil(BooleanSupplier condition) throws InterruptedException {
