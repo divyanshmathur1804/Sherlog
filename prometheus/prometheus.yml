@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 5s      # short, so the sandbox faults show up quickly
+  evaluation_interval: 15s
+
+# The services run on the host (IDE or `mvn spring-boot:run`), not in Docker, so Prometheus
+# reaches them through host.docker.internal (see extra_hosts in docker-compose.yml).
+scrape_configs:
+  - job_name: orders
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
+
+  - job_name: payments
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8081"]
+
+  - job_name: inventory
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8082"]
