@@ -10,6 +10,7 @@ import com.example.demo.dto.CreateOrderRequest;
 import com.example.demo.dto.InventoryItemResponse;
 import com.example.demo.dto.OrderEvent;
 import com.example.demo.dto.OrderResponse;
+import com.example.demo.exception.DependencyFailureException;
 import com.example.demo.exception.OrderNotFoundException;
 import com.example.demo.model.Order;
 import com.example.demo.repository.OrderRepository;
@@ -36,7 +37,13 @@ public class OrderService {
 	public OrderResponse createOrder(CreateOrderRequest request) {
 
 		// Reserve stock in the inventory service; a failure here aborts the order.
-		InventoryItemResponse inventory = inventoryClient.reserveStock(request.productId(), request.quantity());
+		InventoryItemResponse inventory;
+		try {
+			inventory = inventoryClient.reserveStock(request.productId(), request.quantity());
+		}
+		catch (DependencyFailureException ex) {
+			throw ex.forCustomer(request.customerId());
+		}
 		log.atInfo()
 				.addKeyValue("productId", inventory.productId())
 				.addKeyValue("remainingQuantity", inventory.availableQuantity())

@@ -21,8 +21,11 @@ public class FaultState {
 	/** Fails POST /api/inventory/{productId}/reserve with a 500. */
 	public static final String RESERVE_FAILURE = "reserve-failure";
 
+	/** Makes POST /api/inventory/{productId}/reserve spend extra time inside the database. */
+	public static final String SLOW_DB = "slow-db";
+
 	/** Every fault that can be toggled. To add a fault, add a constant here and list it below. */
-	private static final Set<String> KNOWN = Set.of(RESERVE_FAILURE);
+	private static final Set<String> KNOWN = Set.of(RESERVE_FAILURE, SLOW_DB);
 
 	private final Set<String> enabled = ConcurrentHashMap.newKeySet();
 

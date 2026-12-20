@@ -21,6 +21,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.example.demo.dto.InventoryItemResponse;
+import com.example.demo.exception.DependencyFailureException;
 import com.example.demo.service.InventoryClient;
 import com.example.demo.service.OrderProducer;
 
@@ -78,5 +79,39 @@ class OrderControllerTests {
 	void returns404ForUnknownOrder() throws Exception {
 		mockMvc.perform(get("/api/orders/999999"))
 				.andExpect(status().isNotFound());
+	}
+
+	private static final String VALID_ORDER = """
+			{"customerId":"c-1","productId":"p-42","quantity":3,"unitPrice":19.99}
+			""";
+
+	private void inventoryFails(Integer upstreamStatus) {
+		when(inventoryClient.reserveStock(any(), anyInt())).thenThrow(new DependencyFailureException(
+				"inventory", "p-42", 3, upstreamStatus, "Inventory failure", null));
+	}
+
+	@Test
+	void returns502WhenInventoryAnswersWith500() throws Exception {
+		inventoryFails(500);
+
+		mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(VALID_ORDER))
+				.andExpect(status().isBadGateway())
+				.andExpect(jsonPath("$.dependency").value("inventory"));
+	}
+
+	@Test
+	void returns503WhenInventoryIsUnreachable() throws Exception {
+		inventoryFails(null);
+
+		mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(VALID_ORDER))
+				.andExpect(status().isServiceUnavailable());
+	}
+
+	@Test
+	void passesThroughInventoryConflict() throws Exception {
+		inventoryFails(409);
+
+		mockMvc.perform(post("/api/orders").contentType(MediaType.APPLICATION_JSON).content(VALID_ORDER))
+				.andExpect(status().isConflict());
 	}
 }

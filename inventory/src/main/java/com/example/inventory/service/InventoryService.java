@@ -10,6 +10,7 @@ import com.example.inventory.dto.InventoryItemResponse;
 import com.example.inventory.exception.InsufficientStockException;
 import com.example.inventory.exception.InventoryItemAlreadyExistsException;
 import com.example.inventory.exception.InventoryItemNotFoundException;
+import com.example.inventory.fault.SlowDbFault;
 import com.example.inventory.model.InventoryItem;
 import com.example.inventory.repository.InventoryRepository;
 
@@ -20,8 +21,11 @@ public class InventoryService {
 
 	private final InventoryRepository inventoryRepository;
 
-	public InventoryService(InventoryRepository inventoryRepository) {
+	private final SlowDbFault slowDbFault;
+
+	public InventoryService(InventoryRepository inventoryRepository, SlowDbFault slowDbFault) {
 		this.inventoryRepository = inventoryRepository;
+		this.slowDbFault = slowDbFault;
 	}
 
 	@Transactional
@@ -47,6 +51,8 @@ public class InventoryService {
 
 	@Transactional
 	public InventoryItemResponse reserve(String productId, int quantity) {
+		// Fault injection: slow database. Search logs for fault=slow-db.
+		slowDbFault.applyIfEnabled(productId);
 		InventoryItem item = findItem(productId);
 		if (!item.hasStock(quantity)) {
 			log.atWarn()
