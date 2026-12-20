@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        service: [order, inventory, payment]
+        service: [orders, inventory, payments]
     defaults:
       run:
         working-directory: ${{ matrix.service }}
