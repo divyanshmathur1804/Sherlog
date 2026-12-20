@@ -57,6 +57,11 @@
         <artifactId>micrometer-tracing-bridge-otel</artifactId>
     </dependency>
 
+    <dependency>
+        <groupId>io.micrometer</groupId>
+        <artifactId>micrometer-registry-prometheus</artifactId>
+    </dependency>
+
     <!-- Optional: Export traces to an OTLP collector (Jaeger, Tempo, etc.) -->
     <dependency>
         <groupId>io.opentelemetry</groupId>
