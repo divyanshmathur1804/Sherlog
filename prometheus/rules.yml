@@ -1,0 +1,61 @@
+groups:
+  - name: sherlog-errors
+    rules:
+      # Share of non-actuator requests that returned 5xx, per service.
+      # Excluding /actuator keeps Prometheus's own scrapes out of the denominator.
+      - alert: HighErrorRate
+        expr: |
+          sum by (service) (rate(http_server_requests_seconds_count{status=~"5..", uri!~"/actuator.*"}[1m]))
+          /
+          sum by (service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[1m]))
+          > 0.05
+        for: 10s
+        labels:
+          severity: critical
+          category: errors
+        annotations:
+          summary: "High 5xx rate on {{ $labels.service }}"
+          description: "{{ $labels.service }} is returning 5xx on {{ $value | humanizePercentage }} of requests over the last minute (threshold 5%)."
+          # Machine-readable fields for the alert bridge. Keep threshold and source_expr in step with expr above.
+          observed_value: "{{ $value }}"
+          threshold: "0.05"
+          source_expr: >-
+            sum by (service) (rate(http_server_requests_seconds_count{status=~"5..", uri!~"/actuator.*"}[1m]))
+            / sum by (service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[1m]))
+            > 0.05
+
+      - alert: HighLatency
+        expr: |
+          histogram_quantile(0.95,
+            sum by (service, le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[1m])))
+          > 1
+        for: 10s
+        labels:
+          severity: warning
+          category: latency
+        annotations:
+          summary: "High p95 latency on {{ $labels.service }}"
+          description: "{{ $labels.service }} p95 request latency is {{ $value | humanizeDuration }} over the last minute (threshold 1s)."
+          observed_value: "{{ $value }}"
+          threshold: "1"
+          source_expr: >-
+            histogram_quantile(0.95, sum by (service, le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[1m]))) > 1
+
+      # The consumer group is named after the service that owns it, so it doubles as the service label.
+      - alert: ConsumerLagHigh
+        expr: |
+          label_replace(
+            sum by (consumergroup, topic) (kafka_consumergroup_lag),
+            "service", "$1", "consumergroup", "(.*)")
+          > 10
+        for: 10s
+        labels:
+          severity: warning
+          category: lag
+        annotations:
+          summary: "Consumer lag on {{ $labels.service }}"
+          description: "{{ $labels.service }} is {{ $value }} messages behind on {{ $labels.topic }} (threshold 10)."
+          observed_value: "{{ $value }}"
+          threshold: "10"
+          source_expr: >-
+            label_replace(sum by (consumergroup, topic) (kafka_consumergroup_lag), "service", "$1", "consumergroup", "(.*)") > 10

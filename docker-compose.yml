@@ -25,5 +25,26 @@ services:
       - "9090:9090"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/rules.yml:/etc/prometheus/rules.yml:ro
     extra_hosts:
       - "host.docker.internal:host-gateway"   # needed on Linux; Docker Desktop already provides it
+
+  # Receives Prometheus's firing alerts and forwards them to the bridge. UI: http://localhost:9093
+  alertmanager:
+    image: prom/alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Consumer-group lag for the ConsumerLagHigh alert. It shares kafka's network namespace so
+  # that the broker's advertised address (localhost:9092) works for it. Prometheus scrapes kafka:9308.
+  kafka-exporter:
+    image: danielqsj/kafka-exporter
+    command: ["--kafka.server=localhost:9092"]
+    network_mode: "service:kafka"
+    depends_on:
+      - kafka
+    restart: on-failure   # depends_on doesn't wait for Kafka to be ready
