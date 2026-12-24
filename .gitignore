@@ -1,2 +1,5 @@
 bridge/.venv/
 __pycache__/
+investigator/.venv/
+investigator/runs.jsonl
+investigator/.env
