@@ -8,6 +8,12 @@ services:
     ports:
       - "9411:9411"
 
+  # The investigator's record of alerts already posted to Slack.
+  redis:
+    image: redis
+    ports:
+      - "6379:6379"
+
   # Inventory's database when run with the "postgres" profile, so the slow-db fault is real.
   postgres:
     image: postgres:17

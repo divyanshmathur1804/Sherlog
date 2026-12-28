@@ -1,3 +1,5 @@
 confluent-kafka
 openai
 python-dotenv
+certifi
+redis
