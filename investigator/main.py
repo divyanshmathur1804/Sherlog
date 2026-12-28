@@ -1,20 +1,21 @@
 """Investigator: consumes alert messages from Kafka and handles the firing ones.
 
 Run: investigator/.venv/bin/python investigator/main.py
-Env: OPENAI_API_KEY, OPENAI_MODEL, KAFKA_BOOTSTRAP (default localhost:9092), ALERTS_TOPIC (default alerts)
+Env: OPENAI_API_KEY, OPENAI_MODEL, SLACK_WEBHOOK_URL, REDIS_URL, DEDUPE_TTL_SECONDS, KAFKA_BOOTSTRAP (default localhost:9092), ALERTS_TOPIC (default alerts)
 """
 import json
 import logging
 import os
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 import openai
 from confluent_kafka import Consumer
 
+from dedupe import already_posted, mark_posted
 from llm import MODEL, diagnose
 from prompt import INSTRUCTIONS, build_input
+from slack import post_diagnosis
 
 TOPIC = os.environ.get("ALERTS_TOPIC", "alerts")
 BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092")
@@ -56,6 +57,9 @@ def handle(alert):
         return
     log.info("alert_id=%s alertname=%s service=%s",
              alert.get("alert_id"), alert.get("alertname"), alert.get("service"))
+    if already_posted(alert):
+        log.info("skipped alert_id=%s: already posted", alert.get("alert_id"))
+        return
     try:
         response = diagnose(INSTRUCTIONS, build_input(alert))
     except openai.OpenAIError as e:
@@ -64,6 +68,9 @@ def handle(alert):
         return
     print(response, flush=True)
     record(alert, response)
+    if post_diagnosis(alert, response):
+        mark_posted(alert)
+        log.info("posted to slack alert_id=%s", alert.get("alert_id"))
 
 
 def main():
@@ -87,7 +94,6 @@ def main():
             alert = parse(msg.value())
             if alert is not None:
                 handle(alert)
-            time.sleep(20)  # TEMPORARY: crash test
             # Commit after handling: a crash in between repeats the alert instead of losing it.
             consumer.commit(message=msg, asynchronous=False)
     except KeyboardInterrupt:
