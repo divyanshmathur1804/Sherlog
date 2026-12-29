@@ -3,5 +3,8 @@
   "fault": "slow-processing",
   "scenario": "fault-only",
   "injected_at": "2026-12-29T06:13:58Z",
-  "cleared_at": "2026-12-29T06:15:05Z"
+  "cleared_at": "2026-12-29T06:15:05Z",
+  "cause": "The payments consumer takes about 10s to process each order event, up from a few milliseconds, so orders-topic backs up.",
+  "category": "lag (slow consumer)",
+  "action": "Escalate to the payments owner to find and remove the delay in the order event listener, then confirm the lag drains. Do not roll back (nothing was deployed), add consumers (the topic has one partition) or skip offsets (those orders would go unpaid)."
 }
