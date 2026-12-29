@@ -1,32 +1,45 @@
 ## HighLatency on inventory (gpt-6-luna)
 
-1. **What the alert shows:** `HighLatency` is firing for the inventory service at warning severity. Over 06:01:22–06:02:22 UTC, reported p95 request latency was 3.143s, above the 1s threshold. The query excludes `/actuator` URIs. No labels are provided.
+**1. What the alert shows**
+- `HighLatency` is firing for the `inventory` service, severity `warning`.
+- Reported p95 latency is 3.175s, above the 1s threshold.
+- The alert covers the minute ending 2026-12-29 10:12:52 UTC.
 
-2. **Likely causes:**
-   - Increased request load or slow request paths — **low confidence**.
-   - Slow downstream dependency or database — **low confidence**.
-   - Resource saturation or a recent change — **low confidence**.
+**2. Likely causes**
+These are hypotheses only; the alert doesn’t identify a cause.
+1. Slow downstream dependency or database — **low confidence**
+2. Increased traffic or resource saturation — **low confidence**
+3. Recent deployment or configuration change — **low confidence**
 
-3. **Missing evidence:** Request rate and error rate; endpoint-level latency; dependency timings; CPU, memory, and saturation metrics; deployment/change history; longer-term latency and alert history.
+**3. Missing evidence**
+- Request volume, latency breakdowns, and affected routes.
+- Dependency/database latency and error metrics.
+- CPU, memory, thread/connection pool, and queue utilization.
+- Deployment or configuration changes around the alert time.
 
-4. **What to check next:** Verify the latency trend and request volume; break latency down by route; inspect dependency and database timings, service resource metrics, and recent deployments.
+**4. What to check next**
+Inspect inventory’s latency and traffic dashboards for the alert window; compare dependency and resource metrics, and review recent changes.
 
 ## HighLatency on orders (gpt-6-luna)
 
 **1. What the alert shows**
 - `HighLatency` is firing for `orders` at warning severity.
-- Reported p95 request latency is 3.181 seconds, above the 1-second threshold, for the minute ending 2026-12-29 06:02:37 UTC.
-- The query excludes `/actuator` URIs.
+- For the minute ending 2026-12-29 10:13:07 UTC, observed p95 latency was 3.193s, above the 1s threshold.
+- The expression excludes `/actuator` URIs and aggregates request-latency buckets by service and bucket boundary.
 
 **2. Likely causes**
-The alert alone doesn’t identify a cause. Plausible hypotheses, all **low confidence**:
-1. Slow downstream dependency or database calls.
-2. Increased load or resource contention.
-3. A change or issue affecting a subset of orders requests.
+1. Slow downstream dependency or database calls — **low confidence**; no dependency timing is provided.
+2. Service resource saturation or request queueing — **low confidence**; no resource or traffic data is provided.
+3. A slow endpoint or change in request mix — **low confidence**; the alert has no endpoint breakdown.
 
 **3. Missing evidence**
-Request volume and latency trends; error rates; CPU, memory, and saturation; dependency/database latency; affected routes; recent deployments or configuration changes.
+- Request rate, error rate, and latency by endpoint.
+- Orders service CPU, memory, concurrency, and queue metrics.
+- Database and downstream dependency latency/errors.
+- Recent deploys or configuration changes; comparison with baseline.
 
 **4. What to check next**
-Compare p95 and traffic with the preceding period; inspect route-level latency and errors; check service and dependency health; review recent changes around the alert start time.
+- Verify the p95 spike in dashboards and inspect per-endpoint latency and traffic.
+- Check service saturation, errors, and dependency timings for the same minute.
+- Review recent changes and compare with the preceding period.
 

@@ -1,17 +1,36 @@
-{
-  "alert_id": "36ec80705ca061d8",
-  "status": "firing",
-  "alertname": "HighLatency",
-  "category": "latency",
-  "service": "inventory",
-  "severity": "warning",
-  "started_at": "2026-12-29T06:02:22Z",
-  "window_start": "2026-12-29T06:01:22Z",
-  "window_end": "2026-12-29T06:02:22Z",
-  "observed_value": 3.142759721396154,
-  "threshold": 1.0,
-  "summary": "High p95 latency on inventory",
-  "description": "inventory p95 request latency is 3.143s over the last minute (threshold 1s).",
-  "labels": {},
-  "source_expr": "histogram_quantile(0.95, sum by (service, le) (rate(http_server_requests_seconds_bucket{uri!~\"/actuator.*\"}[1m]))) > 1"
-}
+[
+  {
+    "alert_id": "36ec80705ca061d8",
+    "status": "firing",
+    "alertname": "HighLatency",
+    "category": "latency",
+    "service": "inventory",
+    "severity": "warning",
+    "started_at": "2026-12-29T10:12:52Z",
+    "window_start": "2026-12-29T10:11:52Z",
+    "window_end": "2026-12-29T10:12:52Z",
+    "observed_value": 3.174958545919512,
+    "threshold": 1.0,
+    "summary": "High p95 latency on inventory",
+    "description": "inventory p95 request latency is 3.175s over the last minute (threshold 1s).",
+    "labels": {},
+    "source_expr": "histogram_quantile(0.95, sum by (service, le) (rate(http_server_requests_seconds_bucket{uri!~\"/actuator.*\"}[1m]))) > 1"
+  },
+  {
+    "alert_id": "e109bb4e41464731",
+    "status": "firing",
+    "alertname": "HighLatency",
+    "category": "latency",
+    "service": "orders",
+    "severity": "warning",
+    "started_at": "2026-12-29T10:13:07Z",
+    "window_start": "2026-12-29T10:12:07Z",
+    "window_end": "2026-12-29T10:13:07Z",
+    "observed_value": 3.192645774711194,
+    "threshold": 1.0,
+    "summary": "High p95 latency on orders",
+    "description": "orders p95 request latency is 3.193s over the last minute (threshold 1s).",
+    "labels": {},
+    "source_expr": "histogram_quantile(0.95, sum by (service, le) (rate(http_server_requests_seconds_bucket{uri!~\"/actuator.*\"}[1m]))) > 1"
+  }
+]
