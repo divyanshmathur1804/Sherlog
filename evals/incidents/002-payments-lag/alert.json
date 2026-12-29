@@ -1,0 +1,22 @@
+[
+  {
+    "alert_id": "303b23b7b069ed49",
+    "status": "firing",
+    "alertname": "ConsumerLagHigh",
+    "category": "lag",
+    "service": "payments",
+    "severity": "warning",
+    "started_at": "2026-12-29T06:14:22Z",
+    "window_start": "2026-12-29T06:13:22Z",
+    "window_end": "2026-12-29T06:14:22Z",
+    "observed_value": 52.0,
+    "threshold": 10.0,
+    "summary": "Consumer lag on payments",
+    "description": "payments is 52 messages behind on orders-topic (threshold 10).",
+    "labels": {
+      "consumergroup": "payments",
+      "topic": "orders-topic"
+    },
+    "source_expr": "label_replace(sum by (consumergroup, topic) (kafka_consumergroup_lag), \"service\", \"$1\", \"consumergroup\", \"(.*)\") > 10"
+  }
+]

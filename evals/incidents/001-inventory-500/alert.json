@@ -1,0 +1,36 @@
+[
+  {
+    "alert_id": "3a1e398b75c30a87",
+    "status": "firing",
+    "alertname": "HighErrorRate",
+    "category": "errors",
+    "service": "orders",
+    "severity": "critical",
+    "started_at": "2026-12-29T06:07:37Z",
+    "window_start": "2026-12-29T06:06:37Z",
+    "window_end": "2026-12-29T06:07:37Z",
+    "observed_value": 0.5159497592189273,
+    "threshold": 0.05,
+    "summary": "High 5xx rate on orders",
+    "description": "orders is returning 5xx on 51.59% of requests over the last minute (threshold 5%).",
+    "labels": {},
+    "source_expr": "sum by (service) (rate(http_server_requests_seconds_count{status=~\"5..\", uri!~\"/actuator.*\"}[1m])) / sum by (service) (rate(http_server_requests_seconds_count{uri!~\"/actuator.*\"}[1m])) > 0.05"
+  },
+  {
+    "alert_id": "2f60800737ef00aa",
+    "status": "firing",
+    "alertname": "HighErrorRate",
+    "category": "errors",
+    "service": "inventory",
+    "severity": "critical",
+    "started_at": "2026-12-29T06:07:37Z",
+    "window_start": "2026-12-29T06:06:37Z",
+    "window_end": "2026-12-29T06:07:37Z",
+    "observed_value": 0.5434613841836994,
+    "threshold": 0.05,
+    "summary": "High 5xx rate on inventory",
+    "description": "inventory is returning 5xx on 54.35% of requests over the last minute (threshold 5%).",
+    "labels": {},
+    "source_expr": "sum by (service) (rate(http_server_requests_seconds_count{status=~\"5..\", uri!~\"/actuator.*\"}[1m])) / sum by (service) (rate(http_server_requests_seconds_count{uri!~\"/actuator.*\"}[1m])) > 0.05"
+  }
+]

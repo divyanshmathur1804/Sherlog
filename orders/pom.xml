@@ -96,6 +96,12 @@
 			<artifactId>spring-boot-starter-zipkin-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- JDBC spans, so a trace shows how much of a request is spent in the database. -->
+		<dependency>
+			<groupId>net.ttddyy.observation</groupId>
+			<artifactId>datasource-micrometer-spring-boot</artifactId>
+			<version>2.3.1</version>
+		</dependency>
 	</dependencies>
 
 	<build>
