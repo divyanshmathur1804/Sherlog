@@ -21,6 +21,7 @@ TOPIC = os.environ.get("ALERTS_TOPIC", "alerts")
 BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092")
 
 RUNS = Path(__file__).with_name("runs.jsonl")
+POSTS = Path(__file__).with_name("posts.jsonl")
 
 log = logging.getLogger("investigator")
 
@@ -51,6 +52,14 @@ def record(alert, response=None, error=None):
         f.write(json.dumps(run) + "\n")
 
 
+def record_post(alert):
+    """Note when Slack accepted a message, in the same UTC format break.sh uses."""
+    post = {"ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    post.update({k: alert.get(k) for k in ("alert_id", "alertname", "service", "started_at")})
+    with POSTS.open("a") as f:
+        f.write(json.dumps(post) + "\n")
+
+
 def handle(alert):
     if alert.get("status") != "firing":
         log.info("skipped alert_id=%s status=%s", alert.get("alert_id"), alert.get("status"))
@@ -69,6 +78,7 @@ def handle(alert):
     print(response, flush=True)
     record(alert, response)
     if post_diagnosis(alert, response):
+        record_post(alert)
         mark_posted(alert)
         log.info("posted to slack alert_id=%s", alert.get("alert_id"))
 

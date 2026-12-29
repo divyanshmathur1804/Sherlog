@@ -1,5 +1,7 @@
 package com.example.inventory.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -11,6 +13,8 @@ import com.example.inventory.fault.UnknownFaultException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+	private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
 	@ExceptionHandler(InventoryItemNotFoundException.class)
 	public ProblemDetail handleNotFound(InventoryItemNotFoundException ex) {
@@ -30,6 +34,8 @@ public class GlobalExceptionHandler {
 
 	@ExceptionHandler(FaultInjectedException.class)
 	public ProblemDetail handleInjectedFault(FaultInjectedException ex) {
+		// What a real failure would leave behind. The fault's own log line is left out of eval captures.
+		log.error(ex.getMessage());
 		return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
 	}
 
