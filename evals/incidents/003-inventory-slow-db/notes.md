@@ -13,3 +13,11 @@ For the scorer only. Never give this file to the agent.
 - Root-cause service: inventory.
 - Category: latency (slow DB).
 - orders is a symptom only: it calls inventory synchronously and is waiting on it.
+
+## Expected
+- service: inventory
+- category: latency (slow DB)
+- also acceptable: none
+- root cause: From about 10:12:29Z, inventory's "select check_stock_ledger(?)" query takes about 3s, which makes its reserve requests and the orders requests waiting on them slow; why the query is slow is not recorded.
+- must cite: a trace or span showing the check_stock_ledger query taking about 3s.
+- wrong if it states as fact: locks, a missing index, a bad query plan or an overloaded database (none is recorded), connection pool exhaustion happened (a held connection is a risk, and nothing failed to get one), orders is where it starts, or a deploy caused it.

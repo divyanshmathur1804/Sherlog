@@ -16,3 +16,10 @@ One folder per incident under `incidents/`.
 Fill a folder with `evals/capture.sh <name> <start> <end>`.
 
 Give the agent the listed files, not the folder: its name and `truth.json` both give away answers.
+
+## Expected answers
+
+Each scored incident's `notes.md` has an `## Expected` block, written from the recorded data only. A cause
+counts against a report only if it is stated as fact: a suggestion such as "check for locks" is fine.
+
+Category is the kind of failure as seen in the service where the problem starts, not as its callers see it.
