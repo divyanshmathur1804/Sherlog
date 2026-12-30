@@ -8,7 +8,8 @@ One folder per incident under `incidents/`.
 | `logs/` | The services' JSON log files for the incident | yes |
 | `traces.json` | Traces exported from Zipkin | yes |
 | `deploys.jsonl` | Deploy and rollback events, from `sandbox/deploys.jsonl` | yes |
-| `summary.md` | The alert-only investigator's answers, the baseline to beat | **no** |
+| `summary.md` | The alert-only investigator's answers with the current prompt, the baseline to beat. Rerun with `evals/baseline.py` | **no** |
+| `summary-v1.md` | Its earlier answers, before the prompt said an alert's service may only be showing a symptom | **no** |
 | `truth.json` | What was broken, and when | **no** |
 | `notes.md` | Notes for you and the scorer | **no** |
 

@@ -108,7 +108,7 @@ class TraceToolTests(unittest.TestCase):
         traces.append([span("a", 0, 1, trace="e" * 16, status="500")])
         traces.append([span("a", 0, 9000, trace="f" * 16, name="http post /api/admin/faults")])
         lines = tools(traces)[1]("orders", *WINDOW).splitlines()
-        self.assertTrue(lines[0].startswith("5 of 8 traces"))
+        self.assertTrue(lines[0].startswith("showing 5 of 8 matching traces: all 1 errored, then the 4 slowest"))
         self.assertEqual([line.split()[0] for line in lines[1:]],
                          ["e" * 16] + [f"{ms:016x}" for ms in (7, 6, 5, 4)])
 

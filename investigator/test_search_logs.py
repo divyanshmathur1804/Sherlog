@@ -90,6 +90,11 @@ class SearchLogsTests(unittest.TestCase):
         self.assertEqual((result["buckets_start"], result["window_start"], result["window_end"]),
                          ("2026-01-01T00:00:00Z", "2026-01-01T00:00:08.000Z", "2026-01-01T00:00:23.000Z"))
 
+    def test_says_where_the_logs_begin_even_when_nothing_matches(self):
+        result = self.search(line("2026-01-01T00:00:08Z"), start="2025-12-31T23:00:00Z", level="ERROR")
+        self.assertEqual((result["matched_lines"], result["logs_start"], result["window_start"]),
+                         (0, "2026-01-01T00:00:08.000Z", "2026-01-01T00:00:08.000Z"))
+
     def test_window_outside_the_logs_matches_nothing(self):
         result = self.search(line(), start="2027-01-01T00:00:00Z")
         self.assertEqual((result["matched_lines"], result["groups"]), (0, []))
