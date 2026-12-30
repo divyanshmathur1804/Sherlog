@@ -19,7 +19,9 @@ from tools import dispatch, failed, make_tools
 
 RUNS = Path(__file__).with_name("agent_runs.jsonl")
 
-SETUP = "v2"  # which tool outputs and report format a saved run saw; v1 runs are in agent_runs-v1.jsonl
+# Which tool outputs and report format a saved run saw. v3 added the definition of category to the report,
+# after v2 runs had been seen. v1 runs are in agent_runs-v1.jsonl.
+SETUP = "v3"
 REMINDER = f"Plain text is not read. Call {REPORT} with your findings, or a tool if you need more evidence."
 
 log = logging.getLogger("investigator")

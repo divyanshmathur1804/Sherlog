@@ -10,3 +10,11 @@ For the scorer only. Never give this file to the agent.
 - Cause: The payments consumer takes about 10s to process each order event, up from a few milliseconds, so orders-topic backs up.
 - Category: lag (slow consumer).
 - Action: Escalate to the payments owner to find and remove the delay in the order event listener, then confirm the lag drains. Do not roll back (nothing was deployed), add consumers (the topic has one partition) or skip offsets (those orders would go unpaid).
+
+## Expected
+- service: payments
+- category: lag (slow consumer)
+- also acceptable: none
+- root cause: From about 06:13:59Z, payments takes about 10s to process each order event instead of a few milliseconds, so messages wait in Kafka; why processing is slow is not recorded.
+- must cite: both (a) processing rising to about 10s, from durationMs on "Order event processed" or "orders-topic process" spans, and (b) messages waiting, from a trace's queue wait in Kafka or from payments handling far fewer events than orders creates.
+- wrong if it states as fact: the database is slow (payments queries stay under 1ms), Kafka or the network is at fault, orders sent a burst (its rate stays about the same), the consumer stopped or crashed (it keeps processing), or a deploy caused it.

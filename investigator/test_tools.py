@@ -1,6 +1,8 @@
 """Run: python3 -m unittest discover investigator"""
 import inspect
 import json
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -95,6 +97,23 @@ class ToolTests(unittest.TestCase):
                 self.assertFalse(text.startswith("Error"), text)
                 for word in banned:
                     self.assertNotIn(word.lower(), text.lower(), f"{folder.name} {name} {arguments}")
+
+    def test_no_tool_reads_the_answer_files(self):
+        with tempfile.TemporaryDirectory() as folder:
+            copy = Path(folder) / "incident"
+            shutil.copytree(INCIDENT, copy)
+            for name in ("notes.md", "truth.json", "summary.md", "summary-v1.md", "alert.json"):
+                (copy / name).write_text("SENTINEL")
+            _, functions = make_tools(copy)
+            window = {"start": "2000-01-01T00:00:00Z", "end": "2100-01-01T00:00:00Z"}
+            calls = [("search_logs", {}), ("search_logs", {"contains": "SENTINEL"}),
+                     ("find_traces", {"service": "orders", **window}),
+                     ("get_trace", {"trace_id": "6b334e0a7fc9472c6bfb104b3079807c"}),
+                     ("recent_deploys", {"service": "orders", "before": window["end"], "lookback": "40000d"})]
+            for name, arguments in calls:
+                text = dispatch(functions, name, json.dumps(arguments))
+                self.assertFalse(text.startswith("Error"), text)
+                self.assertNotIn("SENTINEL", text)
 
 
 if __name__ == "__main__":

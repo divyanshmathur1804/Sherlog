@@ -29,7 +29,8 @@ SCHEMA = {
         root_cause={"type": "string", "description": "What is wrong, and what you could not determine."},
         service={"type": "string", "enum": list(CHOICES["service"]),
                  "description": "The service the problem starts in."},
-        category={"type": "string", "enum": list(CATEGORIES), "description": "The kind of problem."},
+        category={"type": "string", "enum": list(CATEGORIES), "description": "The kind of failure as seen in the service where the problem starts, "
+                                 "not as its callers see it."},
         confidence={"type": "string", "enum": list(CONFIDENCE), "description": "In the service and root cause."},
         claims={"type": "array", "description": "The findings that support the root cause, at least one.",
                 "items": _object(
