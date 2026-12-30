@@ -1,3 +1,5 @@
+Baseline prompt v1 (without the symptom sentence), answers posted while the incident was recorded.
+
 ## HighLatency on inventory (gpt-6-luna)
 
 ### 1. What the alert shows
@@ -30,4 +32,3 @@ Check whether latency remains elevated, then correlate endpoint-level latency an
 3. **Missing evidence:** Request volume and latency trends; per-endpoint data; service resource/saturation metrics; dependency latency/errors; deployment and configuration history; alert history.
 
 4. **What to check next:** Confirm the latency trend and traffic volume, then inspect `orders` resource metrics, downstream dependencies, and recent changes for the alert window.
-

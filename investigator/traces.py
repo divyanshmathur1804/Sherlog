@@ -38,7 +38,7 @@ def make_trace_tools(zipkin_url="http://localhost:9411", traces_file=None):
         trace_id = str(trace_id).strip().lower()
         unknown = f"no trace with id {trace_id!r}"
         if not TRACE_ID.fullmatch(trace_id):
-            return f"{unknown}: a trace id is 16 or 32 hex characters"
+            return f"Error: {unknown}: a trace id is 16 or 32 hex characters"
         if traces_file is not None:
             spans = next((t for t in traces if t and t[0]["traceId"] == trace_id), None)
         else:
@@ -46,10 +46,10 @@ def make_trace_tools(zipkin_url="http://localhost:9411", traces_file=None):
                 spans = fetch(f"trace/{trace_id}")
             except urllib.error.HTTPError as e:
                 if e.code not in (400, 404):  # 400 for ids it rejects, such as all zeros
-                    return f"could not read trace {trace_id}: Zipkin answered HTTP {e.code}"
+                    return f"Error: could not read trace {trace_id}: Zipkin answered HTTP {e.code}"
                 spans = None
             except (OSError, ValueError) as e:
-                return f"could not read trace {trace_id}: Zipkin is not answering ({type(e).__name__})"
+                return f"Error: could not read trace {trace_id}: Zipkin is not answering ({type(e).__name__})"
         if not spans or _hidden(spans):
             return unknown
         return summarise(spans)
@@ -73,7 +73,7 @@ def make_trace_tools(zipkin_url="http://localhost:9411", traces_file=None):
             try:
                 found = fetch(f"traces?{query}")
             except (OSError, ValueError) as e:
-                return f"could not search traces: Zipkin is not answering ({type(e).__name__})"
+                return f"Error: could not search traces: Zipkin is not answering ({type(e).__name__})"
 
         rows = []
         for spans in found:
@@ -88,8 +88,7 @@ def make_trace_tools(zipkin_url="http://localhost:9411", traces_file=None):
         if not rows:
             return f"no traces for {service} between {window}"
         rows.sort(key=lambda r: (not r[0], -r[1]))
-        lines = [f"{min(MAX_TRACES, len(rows))} of {len(rows)} traces for {service} between {window}, "
-                 "errored first, then slowest (time is end to end):"]
+        lines = [f"{_shown(rows)} for {service} between {window} (time is end to end):"]
         for errored, extent, trace_id, unconsumed in rows[:MAX_TRACES]:
             lines.append(f"{trace_id}  {_ms(extent)}  {'ERROR' if errored else 'ok'}"
                          f"{'  message not consumed' if unconsumed else ''}")
@@ -98,6 +97,19 @@ def make_trace_tools(zipkin_url="http://localhost:9411", traces_file=None):
         return "\n".join(lines)
 
     return get_trace, find_traces
+
+
+def _shown(rows):
+    """Say which of the matches are listed, so the list is not read as a sample of them."""
+    total, errored = len(rows), sum(r[0] for r in rows)
+    if total <= MAX_TRACES:
+        return f"showing all {total} matching traces"
+    if not errored:
+        return f"showing the {MAX_TRACES} slowest of {total} matching traces"
+    if errored >= MAX_TRACES:
+        return f"showing the {MAX_TRACES} slowest errored traces of {total} matching traces ({errored} errored)"
+    return (f"showing {MAX_TRACES} of {total} matching traces: all {errored} errored, "
+            f"then the {MAX_TRACES - errored} slowest of the rest")
 
 
 def summarise(spans):

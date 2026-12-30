@@ -6,3 +6,4 @@ investigator/posts.jsonl
 investigator/.env
 logs/
 !evals/incidents/*/logs/
+investigator/agent_runs*.jsonl

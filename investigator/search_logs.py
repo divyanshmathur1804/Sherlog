@@ -44,7 +44,8 @@ def make_search_logs(incident_dir):
         start, end: ISO 8601 (UTC if no zone), inclusive, clamped to the time the logs cover.
         max_groups: most severe, then most frequent, groups to return.
 
-        window_start and window_end are the time actually searched. The first and last buckets
+        logs_start and logs_end are the first and last recorded lines: nothing is known outside them.
+        window_start and window_end are the time actually searched and counted. The first and last buckets
         usually reach past it, so their counts cover less than bucket_seconds.
         """
         if service is not None and service not in SERVICES:
@@ -63,11 +64,13 @@ def make_search_logs(incident_dir):
             if service in (None, name):
                 skipped += bad
 
-        result = {"matched_lines": 0, "skipped_lines": skipped, "window_start": None,
+        result = {"matched_lines": 0, "skipped_lines": skipped, "logs_start": None, "logs_end": None,
+                  "window_start": None,
                   "window_end": None, "bucket_seconds": None, "buckets_start": None, "groups_omitted": 0, "groups": []}
         if not rows:
             return result
         earliest, latest = min(r[0] for r in rows), max(r[0] for r in rows)
+        result.update(logs_start=_stamp(earliest), logs_end=_stamp(latest))
         start = earliest if start is None else max(start, earliest)
         end = latest if end is None else min(end, latest)
         if start > end:
