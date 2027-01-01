@@ -19,9 +19,9 @@ from tools import dispatch, failed, make_tools
 
 RUNS = Path(__file__).with_name("agent_runs.jsonl")
 
-# Which tool outputs and report format a saved run saw. v3 added the definition of category to the report,
-# after v2 runs had been seen. v1 runs are in agent_runs-v1.jsonl.
-SETUP = "v3"
+# Which tool outputs and report format a saved run saw. v4a added started_at, affected, IDs for the root
+# cause and what was searched. v3 added the definition of category, after v2 runs had been seen. v1 runs are in agent_runs-v1.jsonl.
+SETUP = "v4a"
 REMINDER = f"Plain text is not read. Call {REPORT} with your findings, or a tool if you need more evidence."
 
 log = logging.getLogger("investigator")
@@ -79,11 +79,39 @@ def run_agent(client, model, alert, incident_dir, max_steps=8):
             log.info("step %s %s %s %s -> %s", step, evidence_id or "-", call.name, call.arguments,
                      entry.get("rejected") or f"{len(output)} chars")
         if report:
+            report["searched"] = searched(calls, evidence)
             return {"report": report, "stopped": "reported", "failure": None, "steps": step,
                     "calls": calls, "evidence": evidence}
 
     return {"report": None, "stopped": "failed", "failure": f"no valid report in {max_steps} steps; {failure}",
             "steps": max_steps, "calls": calls, "evidence": evidence}
+
+
+def searched(calls, evidence):
+    """What the run asked its tools for, from the recorded calls: not the model's account of it.
+
+    It shows what was queried, not what the model took from the results.
+    """
+    entries = []
+    for call in calls:
+        if call["name"] == REPORT:
+            continue
+        entry = {"id": call["id"], "tool": call["name"], "arguments": _given(call["arguments"])}
+        if call["id"] is None:
+            entry["failed"] = True
+        elif call["name"] == "search_logs":
+            output = json.loads(evidence[call["id"]]["output"])
+            entry.update({k: output[k] for k in ("window_start", "window_end", "matched_lines", "groups_omitted")})
+        entries.append(entry)
+    return entries
+
+
+def _given(arguments):
+    """The arguments that were set, or the text as sent if it is not an object."""
+    try:
+        return {k: v for k, v in json.loads(arguments).items() if v is not None}
+    except (ValueError, AttributeError):
+        return arguments
 
 
 def save_run(result, path=RUNS, **context):

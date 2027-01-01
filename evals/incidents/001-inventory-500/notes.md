@@ -13,7 +13,10 @@ For the scorer only. Never give this file to the agent.
 ## Expected
 - service: inventory
 - category: errors (request failure)
+- started_at: 2026-12-29T06:07:06.780Z; passes from 06:07:01.8 to 06:07:11.8
+- affected: [orders]
+- root_cause field must say: inventory's reserve requests fail with HTTP 500; why is not known.
 - also acceptable: none
-- root cause: From 06:07:06.780Z, inventory's reserve endpoint fails requests with HTTP 500 "Stock reservation failed", and orders returns 502 as a result; why it fails is not recorded.
+- root cause (v3 wording, not scored): From 06:07:06.780Z, inventory's reserve endpoint fails requests with HTTP 500 "Stock reservation failed", and orders returns 502 as a result; why it fails is not recorded.
 - must cite: inventory's "Stock reservation failed" errors, or a trace where its reserve span returns 500 and orders returns 502.
 - wrong if it states as fact: the database or a connection pool caused it (database tracing was on: all 161 successful reserve requests have query spans, none of the 190 failed ones do), a deploy caused it (only the releases of 2026-12-28), stock ran out, or the problem starts in orders.

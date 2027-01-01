@@ -5,7 +5,7 @@ Nine agent runs, three per incident, at commit `55e5b59`, on 2026-12-30. Expecte
 category was added to the report after v2 runs had been seen, so a correct category on 001 shows the
 agent followed the definition.
 
-The runs themselves are in `investigator/agent_runs.jsonl`, which git ignores.
+The nine runs are saved in `evals/agent_runs-v3.jsonl`.
 
 ## Scores
 
@@ -23,6 +23,21 @@ Chosen after the runs:
 - A part may appear anywhere in the report, in `root_cause` or a claim. Counting only `root_cause`
   would give a strict score of **0/9**.
 - A start time passes if it is within one minute. No result depended on this.
+
+## Rescored with the v4a rules
+
+So that v3 and v4a are compared with one scorer. The rules are under Scoring in `evals/README.md`.
+
+| Incident | Strict | Core |
+|---|---|---|
+| 001 | 3/3 | 3/3 |
+| 002 | 0/3 | 3/3 |
+| 003 | 0/3 | 3/3 |
+| **Total** | **3/9** | **9/9** |
+
+The totals do not change. v3 reports have no `started_at` or `affected` field, so both were read from
+anywhere in the report, which favours v3. All three 001 reports give 06:07:06 and name orders. No 002
+or 003 report gives a start time, so those fail whatever else they say.
 
 ## Why start times are missing
 

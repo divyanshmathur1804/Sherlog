@@ -17,7 +17,10 @@ For the scorer only. Never give this file to the agent.
 ## Expected
 - service: inventory
 - category: latency (slow DB)
+- started_at: 2026-12-29T10:12:28.962Z; passes from 10:12:24 to 10:12:37
+- affected: [orders]
+- root_cause field must say: the check_stock_ledger query takes about 3s; that makes inventory's reserve requests slow; why is not known.
 - also acceptable: none
-- root cause: From about 10:12:29Z, inventory's "select check_stock_ledger(?)" query takes about 3s, which makes its reserve requests and the orders requests waiting on them slow; why the query is slow is not recorded.
+- root cause (v3 wording, not scored): From about 10:12:29Z, inventory's "select check_stock_ledger(?)" query takes about 3s, which makes its reserve requests and the orders requests waiting on them slow; why the query is slow is not recorded.
 - must cite: a trace or span showing the check_stock_ledger query taking about 3s.
 - wrong if it states as fact: locks, a missing index, a bad query plan or an overloaded database (none is recorded), connection pool exhaustion happened (a held connection is a risk, and nothing failed to get one), orders is where it starts, or a deploy caused it.
