@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from agent import run_agent, save_run
-from report import CATEGORIES
+from report import CATEGORIES, check_report
 
 INCIDENT = Path(__file__).resolve().parent.parent / "evals/incidents/001-inventory-500"
 ALERT = {"alertname": "HighErrorRate", "service": "orders"}
@@ -41,7 +41,8 @@ def outputs(request):
 def report(call_id, *ids, **changes):
     fields = {"root_cause": "reserve fails", "service": "inventory", "category": "errors (request failure)",
               "confidence": "high", "claims": [{"claim": "it fails", "evidence_ids": list(ids)}],
-              "suggested_action": "look at inventory", **changes}
+              "suggested_action": "look at inventory", "root_cause_evidence_ids": list(ids),
+              "started_at": "2026-12-29T06:07:06Z", "affected": ["orders"], **changes}
     return call(call_id, "submit_report", **fields)
 
 
@@ -82,6 +83,30 @@ class AgentTests(unittest.TestCase):
         self.assertIn("claim 1 has no evidence_ids", rejected[0])
         self.assertIn("at least one claim", rejected[1])
         self.assertIn("confidence must be one of", rejected[1])
+
+    def test_start_affected_and_root_cause_ids_are_checked(self):
+        def problems(**changes):
+            fields = json.loads(report("r", "E1", **changes).arguments)
+            return "; ".join(check_report(json.dumps(fields), {"E1"})[1])
+
+        for good in (dict(started_at=None), dict(started_at="2026-12-29T06:07:06.780+00:00"),
+                     dict(affected=[]), dict(affected=None),
+                     dict(service="unknown", root_cause_evidence_ids=[])):
+            self.assertEqual(problems(**good), "", good)
+        for bad in ("06:07:06", "2026-12-29T06:07:06", "2026-12-29T11:37:06+05:30", "unknown", 5):
+            self.assertIn("started_at must be", problems(started_at=bad), bad)
+        self.assertIn("affected must be", problems(affected=["billing"]))
+        self.assertIn("affected lists other services", problems(affected=["inventory"]))
+        self.assertIn("at least one ID", problems(root_cause_evidence_ids=[]))
+        self.assertIn("root_cause_evidence_ids cites E9", problems(root_cause_evidence_ids=["E9"]))
+
+    def test_what_was_searched_comes_from_the_calls(self):
+        client = FakeClient(reply(call("c1", **ERRORS), call("c2", "get_trace", trace_id="zz")),
+                            reply(report("r", "E1", searched="everything")))
+        first, failed_call = run_agent(client, "m", ALERT, INCIDENT)["report"]["searched"]
+        self.assertEqual((first["id"], first["arguments"], first["matched_lines"]), ("E1", ERRORS, 190))
+        self.assertTrue(first["window_start"] and first["window_end"])
+        self.assertEqual((failed_call["tool"], failed_call["failed"]), ("get_trace", True))
 
     def test_a_plain_text_reply_is_recovered(self):
         client = FakeClient(reply(call("c1", **ERRORS)), reply(text="it is inventory"), reply(report("r", "E1")))
